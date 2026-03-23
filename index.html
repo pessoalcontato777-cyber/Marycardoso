@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mary Cardoso - Rifa Premium</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #000;
+  color: #fff;
+}
+
+/* LOGO */
+.logo-text {
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+  color: #00ffcc;
+  margin-top: 20px;
+}
+.logo-text span {
+  display: block;
+  font-size: 14px;
+  color: #ccc;
+}
+
+/* CARD */
+.card {
+  background: #111;
+  margin: 15px;
+  padding: 20px;
+  border-radius: 15px;
+}
+
+/* INPUTS */
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 5px 0;
+  border-radius: 8px;
+  border: none;
+}
+
+/* BOTÃO */
+button {
+  margin-top: 10px;
+  padding: 12px;
+  width: 100%;
+  background: #00ffcc;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* QUANTIDADE */
+.qtd-box {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.qtd-box input {
+  width: 60px;
+  text-align: center;
+}
+.qtd-box button {
+  width: 40px;
+  height: 40px;
+}
+
+/* OPÇÕES */
+.opcoes {
+  display: flex;
+  gap: 10px;
+  margin: 10px 0;
+}
+.opcao {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: #222;
+  color: #fff;
+}
+.opcao.active {
+  background: #00ffcc;
+  color: #000;
+}
+
+/* PIX */
+.pix-area {
+  display: none;
+  text-align: center;
+}
+.pix-area img {
+  width: 200px;
+}
+.pix-box {
+  margin-top: 10px;
+  background: #000;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="logo-text">
+  Mary Cardoso
+  <span>Rifas Premium</span>
+</div>
+
+<div class="card">
+
+<h2>Comprar Cotas</h2>
+
+<!-- QUANTIDADE -->
+<div class="qtd-box">
+  <button onclick="diminuir()">-</button>
+  <input type="number" id="qtd" value="1">
+  <button onclick="aumentar()">+</button>
+</div>
+
+<!-- ESCOLHA -->
+<div class="opcoes">
+  <button class="opcao active" onclick="selecionar(event,'moto',0.20)">🏍️ Moto R$0,20</button>
+  <button class="opcao" onclick="selecionar(event,'celular',1.00)">📱 Celular R$1,00</button>
+</div>
+
+<input type="text" id="nome" placeholder="Nome completo">
+<input type="email" id="email" placeholder="Email">
+<input type="text" id="cep" placeholder="CEP">
+<input type="text" id="rua" placeholder="Rua">
+<input type="text" id="numero" placeholder="Número">
+<input type="text" id="bairro" placeholder="Bairro">
+
+<button onclick="gerarPagamento()">Gerar Pagamento</button>
+
+<div id="resumo"></div>
+
+<!-- PIX -->
+<div class="pix-area" id="pixArea">
+  <h3>💰 Pagamento via Pix</h3>
+  <img id="qr">
+  <div class="pix-box" id="pixCode"></div>
+  <button onclick="copiarPix()">Copiar chave Pix</button>
+</div>
+
+</div>
+
+<script>
+const chavePix = "27c4292e-0c2c-4369-94c3-6513212361df";
+
+let valorUnit = 0.20;
+let tipoSelecionado = "🏍️ Moto";
+
+function selecionar(e, tipo, valor) {
+  valorUnit = valor;
+  tipoSelecionado = tipo === "moto" ? "🏍️ Moto" : "📱 Celular";
+
+  document.querySelectorAll(".opcao").forEach(btn => btn.classList.remove("active"));
+  e.target.classList.add("active");
+}
+
+function aumentar() {
+  let qtd = document.getElementById("qtd");
+  if (qtd.value < 200000) qtd.value++;
+}
+
+function diminuir() {
+  let qtd = document.getElementById("qtd");
+  if (qtd.value > 1) qtd.value--;
+}
+
+function copiarPix() {
+  navigator.clipboard.writeText(chavePix);
+  alert("Chave Pix copiada!");
+}
+
+function gerarPagamento() {
+  let qtd = document.getElementById('qtd').value;
+  let nome = document.getElementById('nome').value;
+
+  let total = qtd * valorUnit;
+
+  document.getElementById('resumo').innerHTML =
+    `<p><b>${nome}</b></p>
+     <p>${tipoSelecionado}</p>
+     <p>Cotas: ${qtd}</p>
+     <p>Total: R$ ${total.toFixed(2)}</p>`;
+
+  let url = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${chavePix}`;
+
+  document.getElementById('qr').src = url;
+  document.getElementById('pixCode').innerText = chavePix;
+  document.getElementById('pixArea').style.display = "block";
+}
+</script>
+
+</body>
+</html>
